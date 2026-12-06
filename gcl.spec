@@ -107,7 +107,7 @@ facile portability. Currently uses TCL/Tk as GUI.
 
 %files
 %{_bindir}/gcl
-%{_prefix}/lib/gcl*
+%{_libdir}/gcl-%{version}
 %{_infodir}/*
 %{_mandir}/man*/*
 %doc readme readme.xgcl RELEASE* ChangeLog* faq doc
@@ -229,15 +229,17 @@ cd -
 rm -f $RPM_BUILD_ROOT%{_infodir}/dir
 rm -rf $RPM_BUILD_ROOT%{_datadir}/doc
 rm -rf $RPM_BUILD_ROOT%{_datadir}/emacs
-rm -rf $RPM_BUILD_ROOT%{_prefix}/lib/gcl-*/info
+rm -rf $RPM_BUILD_ROOT%{_libdir}/gcl-*/info
 
 # Install the man page
 mkdir -p $RPM_BUILD_ROOT%{_mandir}/man1
 cp -pf man/man1/* $RPM_BUILD_ROOT%{_mandir}/man1
 
-# Install the HTML documentation
+# makeinfo writes split Info files. The HTML manuals are separate
+# output directories, packaged as documentation.
 mkdir -p html
-cp -pfr info/gcl-si info/gcl-tk html
+makeinfo --html -I info -I . --output=html/gcl-si info/gcl-si.texi
+makeinfo --html -I info -I . --output=html/gcl-tk info/gcl-tk.texi
 
 # Install and compile the Emacs code
 mkdir -p $RPM_BUILD_ROOT%{_emacs_sitelispdir}/gcl
