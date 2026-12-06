@@ -1,8 +1,8 @@
---- gcl-2.7.1/o/gbc.c	2026-12-06 08:18:07.155994109 +0100
-+++ gcl-2.7.1/o/gbc.c	2026-12-06 08:18:07.156079180 +0100
-@@ -1521,9 +1521,32 @@
+--- gcl-2.7.1/o/gbc.c
++++ gcl-2.7.1/o/gbc.c
+@@ -1520,9 +1520,32 @@
+ DEFVAR("*GBC-MESSAGE*",sSAgbc_messageA,SI,Cnil,"");
  #endif
- 
  
 +/* The lisp compiler takes the address of these libc functions by name.
 +   setjmp, feof, getc, and putc are macros, so the rest of GCL references
