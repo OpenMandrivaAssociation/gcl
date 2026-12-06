@@ -189,6 +189,31 @@ if [ ! -s /var/lib/texmf/web2c/pdftex/pdflatex.fmt ]; then
 	/usr/lib/rpm/texlive-rebuild-formats
 	/usr/bin/fmtutil-sys --cnffile /var/lib/texmf/web2c/fmtutil-installed.cnf --byfmt pdflatex
 fi
+# texlive-amsfonts ships cm.map but no updmap.cfg.d fragment, so a fresh
+# buildroot has no pdftex.map. pdflatex then builds cmti12 as a bitmap
+# and gsftopk stops because psfonts.map does not exist.
+if ! kpsewhich -progname=pdflatex pdftex.map >/dev/null 2>&1; then
+	texmf="$PWD/.texmf-config"
+	mkdir -p "$texmf/web2c" \
+		"$texmf/fonts/map/pdftex/updmap" \
+		"$texmf/fonts/map/dvips/updmap" \
+		"$texmf/fonts/map/dvipdfmx/updmap"
+	cat > "$texmf/web2c/updmap.cfg" <<'EOF'
+Map euler.map
+MixedMap cm.map
+MixedMap cmextra.map
+MixedMap cyrillic.map
+MixedMap latxfont.map
+MixedMap symbols.map
+EOF
+	TEXMFSYSVAR="$texmf" TEXMFSYSCONFIG="$texmf" \
+		updmap-sys --cnffile "$texmf/web2c/updmap.cfg" \
+			--pdftexoutputdir "$texmf/fonts/map/pdftex/updmap" \
+			--dvipsoutputdir "$texmf/fonts/map/dvips/updmap" \
+			--dvipdfmxoutputdir "$texmf/fonts/map/dvipdfmx/updmap" \
+			--nohash --force
+	export TEXMFCONFIG="$texmf"
+fi
 cd xgcl-2
 pdflatex dwdoc.tex
 pdflatex dwdoc.tex
