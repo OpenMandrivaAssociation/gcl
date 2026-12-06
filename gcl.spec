@@ -110,8 +110,7 @@ facile portability. Currently uses TCL/Tk as GUI.
 %{_libdir}/gcl-%{version}
 %{_infodir}/*
 %{_mandir}/man*/*
-%doc readme readme.xgcl RELEASE* ChangeLog* faq doc
-%doc gcl*.jpg gcl.ico gcl.png
+%doc README ChangeLog INSTALL release readme.xgcl
 %doc html/gcl-si html/gcl-tk
 %license COPYING*
 
@@ -240,6 +239,7 @@ cp -pf man/man1/* $RPM_BUILD_ROOT%{_mandir}/man1
 mkdir -p html
 makeinfo --html -I info -I . --output=html/gcl-si info/gcl-si.texi
 makeinfo --html -I info -I . --output=html/gcl-tk info/gcl-tk.texi
+cp -p xgcl-2/README readme.xgcl
 
 # Install and compile the Emacs code
 mkdir -p $RPM_BUILD_ROOT%{_emacs_sitelispdir}/gcl
