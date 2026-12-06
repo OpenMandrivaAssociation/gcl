@@ -1,34 +1,40 @@
 --- gcl-2.7.1/o/gbc.c
 +++ gcl-2.7.1/o/gbc.c
-@@ -1520,9 +1520,32 @@
+@@ -1520,9 +1520,38 @@
  DEFVAR("*GBC-MESSAGE*",sSAgbc_messageA,SI,Cnil,"");
  #endif
  
-+/* The lisp compiler takes the address of these libc functions by name.
-+   setjmp, feof, getc, and putc are macros, so the rest of GCL references
-+   _setjmp and the fortified wrappers instead. Fasload can only relocate a
-+   symbol that has a PLT slot in this image. */
-+#undef setjmp
-+extern int setjmp(jmp_buf);
-+#include <unistd.h>
-+void *gcl_libc_symbol_refs[] = {
-+	(void *)setjmp,
-+	(void *)feof,
-+	(void *)getc,
-+	(void *)putc,
-+	(void *)memset,
-+	(void *)pipe,
-+	(void *)close,
-+	(void *)fork,
-+	(void *)isinf,
-+	(void *)isnan,
-+};
++/* Fasload relocates a libc name only when this image has a PLT slot for
++   it. An address in .data is not a PLT slot. setjmp, feof, getc, and putc
++   are macros, and the others are builtins, so the rest of GCL never
++   references these literal symbols. */
++#if defined(__x86_64__)
++#define GCL_PLT(name) asm volatile("call " #name "@PLT" ::: "memory")
++#elif defined(__aarch64__)
++#define GCL_PLT(name) asm volatile("bl " #name ::: "memory")
++#else
++#error "gcl libc PLT slots are only forced for x86_64 and aarch64"
++#endif
++__attribute__((noinline, used))
++static void
++gcl_force_libc_plt(void) {
++	GCL_PLT(setjmp);
++	GCL_PLT(feof);
++	GCL_PLT(getc);
++	GCL_PLT(putc);
++	GCL_PLT(memset);
++	GCL_PLT(pipe);
++	GCL_PLT(close);
++	GCL_PLT(fork);
++	GCL_PLT(isinf);
++	GCL_PLT(isnan);
++}
++static void *gcl_libc_plt_keep;
 +
  void
  gcl_init_GBC(void) {
  
-+  if (gcl_libc_symbol_refs[0] == 0)
-+    return;
++  gcl_libc_plt_keep = (void *)gcl_force_libc_plt;
 +
    make_si_function("HEAP-REPORT", siLheap_report);
    make_si_function("RESET-GBC-COUNT", siLreset_gbc_count);
