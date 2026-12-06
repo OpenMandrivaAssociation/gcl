@@ -64,6 +64,8 @@ Patch506:       %{name}-2.6.12-libselinux.patch
 Patch509:       %{name}-2.7.1-errata.patch
 # protoize.h's bsearch prototype clashes with glibc's _Generic bsearch.
 Patch510:       %{name}-2.7.1-bsearch.patch
+# The lisp compiler takes the address of libc names that are macros.
+Patch511:       %{name}-2.7.1-libc-symbols.patch
 
 BuildRequires:	autoconf
 BuildRequires:	automake

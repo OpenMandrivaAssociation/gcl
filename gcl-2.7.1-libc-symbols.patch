@@ -1,0 +1,35 @@
+--- gcl-2.7.1/o/gbc.c	2026-12-06 08:18:07.155994109 +0100
++++ gcl-2.7.1/o/gbc.c	2026-12-06 08:18:07.156079180 +0100
+@@ -1521,9 +1521,32 @@
+ #endif
+ 
+ 
++/* The lisp compiler takes the address of these libc functions by name.
++   setjmp, feof, getc, and putc are macros, so the rest of GCL references
++   _setjmp and the fortified wrappers instead. Fasload can only relocate a
++   symbol that has a PLT slot in this image. */
++#undef setjmp
++extern int setjmp(jmp_buf);
++#include <unistd.h>
++void *gcl_libc_symbol_refs[] = {
++	(void *)setjmp,
++	(void *)feof,
++	(void *)getc,
++	(void *)putc,
++	(void *)memset,
++	(void *)pipe,
++	(void *)close,
++	(void *)fork,
++	(void *)isinf,
++	(void *)isnan,
++};
++
+ void
+ gcl_init_GBC(void) {
+ 
++  if (gcl_libc_symbol_refs[0] == 0)
++    return;
++
+   make_si_function("HEAP-REPORT", siLheap_report);
+   make_si_function("RESET-GBC-COUNT", siLreset_gbc_count);
+   make_si_function("GBC-TIME",siLgbc_time);
