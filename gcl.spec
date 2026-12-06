@@ -27,32 +27,14 @@ Summary:        GNU Common Lisp
 Name:           gcl
 Version:        2.7.1
 Release:        1
+Group:          Development/Languages
 License:        GPL+ and LGPLv2+
 URL:            https://www.gnu.org/software/gcl/
 Source0:        https://ftp.gnu.org/pub/gnu/%{name}/%{name}-%{version}.tar.gz
 Source1:        gcl.el
 
-# Upstream builds point releases for Debian, and uploads the patches directly
-# to the Debian Patch Tracker, but does not spin new tarballs.  These are the
-# upstream patches from https://sources.debian.org/patches/gcl/.
-Patch1:         https://sources.debian.org/data/main/g/gcl/2.7.1-19/debian/patches/Version_2_6_15pre1
-Patch2:         https://sources.debian.org/data/main/g/gcl/2.7.1-19/debian/patches/Version_2_6_15pre2
-Patch3:		https://sources.debian.org/data/main/g/gcl/2.7.1-19/debian/patches/Version_2_6_15pre3
-Patch4:		https://sources.debian.org/data/main/g/gcl/2.7.1-19/debian/patches/Version_2_6_15pre4
-Patch5:         https://sources.debian.org/data/main/g/gcl/2.7.1-19/debian/patches/Version_2_6_15pre5
-Patch6:         https://sources.debian.org/data/main/g/gcl/2.7.1-19/debian/patches/Version_2_6_15pre6
-Patch7:         https://sources.debian.org/data/main/g/gcl/2.7.1-19/debian/patches/Version_2_6_15pre7
-Patch8:         https://sources.debian.org/data/main/g/gcl/2.7.1-19/debian/patches/Version_2_6_15pre8
-Patch9:         https://sources.debian.org/data/main/g/gcl/2.7.1-19/debian/patches/Version_2_6_15pre9
-Patch10:         https://sources.debian.org/data/main/g/gcl/2.7.1-19/debian/patches/Version_2_6_15pre10
-#Patch11:         https://sources.debian.org/data/main/g/gcl/2.6.14-19/debian/patches/Version_2_6_15pre11
-#Patch12:         https://sources.debian.org/data/main/g/gcl/2.6.14-19/debian/patches/Version_2_6_15pre12
-Patch13:         https://sources.debian.org/data/main/g/gcl/2.7.1-19/debian/patches/Version_2_6_15pre13
-Patch14:         https://sources.debian.org/data/main/g/gcl/2.7.1-19/debian/patches/Version_2_6_15pre14
-Patch15:         https://sources.debian.org/data/main/g/gcl/2.7.1-19/debian/patches/Version_2_6_15pre15
-Patch16:         https://sources.debian.org/data/main/g/gcl/2.7.1-19/debian/patches/Version_2_6_15pre16
-Patch17:         https://sources.debian.org/data/main/g/gcl/2.7.1-19/debian/patches/Version_2_6_15pre17
-Patch18:         https://sources.debian.org/data/main/g/gcl/2.7.1-19/debian/patches/Version_2_6_15pre18
+# 2.7.1 already contains the Debian 2.6.15pre point-release series.
+# Those patches are against 2.6.14 and do not apply.
 
 ### Fedora patches
 	
@@ -71,24 +53,17 @@ Patch503:       %{name}-2.6.11-debuginfo.patch
 # This patch was last sent upstream on 13 Oct 2009.  It fixes two bugs in the
 # reading of PLT information.
 Patch504:       %{name}-2.6.11-plt.patch
-# This patch was last sent upstream on 13 Oct 2009.  It fixes several malformed
-# function prototypes involving an ellipsis.
+# Add a gnu_printf format attribute on oemsg.
 Patch505:       %{name}-2.6.11-ellipsis.patch
 # Turn address randomization off early.  GCL is linked with libtirpc, which is
 # linked with libselinux, which has a static initializer that calls malloc()
 # and free() on systems that do not have /sys/fs/selinux or /selinux mounted,
 # or have them mounted read-only.
 Patch506:       %{name}-2.6.12-libselinux.patch
-# This patch was last sent upstream on 29 Dec 2008.  It updates the autoconf
-# and libtool files to newer versions.  By itself, this patch accomplishes
-# little of interest.  However, some of the later patches change configure.in.
-# Without this patch, autoconf appears to run successfully, but generates a
-# configure script that contains invalid shell script syntax.
-Patch507:       %{name}-2.6.12-infrastructure.patch
-# This patch was last sent upstream on 29 Dec 2008.  It rationalizes the
-# handling of system extensions.  For example, on glibc-based systems, some
-# functionality is available only when _GNU_SOURCE is defined.
-Patch508:       %{name}-2.6.12-extension.patch
+# empty_relblock() has to grow the contiguous block before the next GBC.
+Patch509:       %{name}-2.7.1-errata.patch
+# protoize.h's bsearch prototype clashes with glibc's _Generic bsearch.
+Patch510:       %{name}-2.7.1-bsearch.patch
 
 BuildRequires:	autoconf
 BuildRequires:	automake
@@ -137,7 +112,8 @@ facile portability. Currently uses TCL/Tk as GUI.
 
 %package emacs
 Summary:        Emacs mode for interacting with GCL
-Requires:       %{name} = %{version}-%{release}
+Group:          Development/Languages
+Requires:       %{name} = %{EVRD}
 Requires:       emacs %{?_emacs_version:>= %{_emacs_version}}
 BuildArch:      noarch
 
@@ -153,6 +129,11 @@ Emacs mode for interacting with GCL
 
 %prep
 %autosetup -p1
+
+# configure.ac mentions LT_INIT only in a comment. The configure
+# rebuild probe treats that as a request for slibtoolize, which
+# installs a stub ltmain.sh. GCL does not use libtool.
+sed -i 's/LT_INIT/libtool is not used/' configure.ac
 
 # ASLR must be off for GCL's memory management.  gcl-2.6.12-libselinux.patch
 # wraps the launcher and build recipes with setarch -RX; reinforce the

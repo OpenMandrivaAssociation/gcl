@@ -1,5 +1,0 @@
-diff -urN a/.gcl-fedora-infrastructure b/.gcl-fedora-infrastructure
---- a/.gcl-fedora-infrastructure	1970-01-01 01:00:00.000000000 +0100
-+++ b/.gcl-fedora-infrastructure	2026-08-02 18:29:56.067908400 +0200
-@@ -0,0 +1 @@
-+gcl-2.6.12-infrastructure: autoconf/libtool refresh absorbed in 2.7.1 automake tree

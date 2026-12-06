@@ -1,5 +1,0 @@
-diff -urN a/.gcl-fedora-extension b/.gcl-fedora-extension
---- a/.gcl-fedora-extension	1970-01-01 01:00:00.000000000 +0100
-+++ b/.gcl-fedora-extension	2026-08-02 18:29:56.157222672 +0200
-@@ -0,0 +1 @@
-+gcl-2.6.12-extension: _GNU_SOURCE/feature macros absorbed in 2.7.1 configure.ac
