@@ -87,6 +87,7 @@ BuildRequires:  texlive-texinfo
 BuildRequires:	texlive-ec
 BuildRequires:	texlive-amsfonts
 BuildRequires:	texlive-latex-bin
+BuildRequires:	texlive-geometry
 BuildRequires:	texlive-texlive-scripts
 BuildRequires:	texlive-unicode-data
 BuildRequires:  texinfo
