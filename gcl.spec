@@ -87,6 +87,7 @@ BuildRequires:  texlive-texinfo
 BuildRequires:	texlive-ec
 BuildRequires:	texlive-amsfonts
 BuildRequires:	texlive-latex-bin
+BuildRequires:	texlive-texlive-scripts
 BuildRequires:	texlive-unicode-data
 BuildRequires:  texinfo
 #BuildRequires:  texinfo-tex
@@ -180,7 +181,13 @@ export CFLAGS="%{optflags} -fno-omit-frame-pointer -fwrapv -fuse-ld=bfd" # -fuse
 rm info/gcl.info
 make -C info gcl.info
 
-# dwdoc needs two extra LaTeX runs to resolve references
+# dwdoc needs two extra LaTeX runs to resolve references.
+# texlive-tlpkg's file trigger builds pdflatex.fmt, and it ignores
+# fmtutil failures. Build the format here when that did not happen.
+if [ ! -s /var/lib/texmf/web2c/pdftex/pdflatex.fmt ]; then
+	/usr/lib/rpm/texlive-rebuild-formats
+	/usr/bin/fmtutil-sys --cnffile /var/lib/texmf/web2c/fmtutil-installed.cnf --byfmt pdflatex
+fi
 cd xgcl-2
 pdflatex dwdoc.tex
 pdflatex dwdoc.tex
